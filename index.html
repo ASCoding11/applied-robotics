@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Ascoding Robotics Workbench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a set of drawing sheets. Each circuit is a numbered sheet with a title block; prose sits beside it. */
+:root {
+  --bg: #f1f4f1; --surface: #fbfcfa; --chip: #e4eae5;
+  --ink: #14231f; --muted: #55655e; --line: #c8d2cb;
+  --copper: #a2561a; --pwr: #b8382c; --sig: #1c5aa3;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1c18; --surface: #14251f; --chip: #1e3429;
+    --ink: #e3ece6; --muted: #9cb0a6; --line: #2c4339;
+    --copper: #e39a5c; --pwr: #f27c6e; --sig: #82baf3; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1c18; --surface: #14251f; --chip: #1e3429;
+  --ink: #e3ece6; --muted: #9cb0a6; --line: #2c4339;
+  --copper: #e39a5c; --pwr: #f27c6e; --sig: #82baf3; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--copper); }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: 2rem; font-weight: 600; }
+h3 { font-size: 1.35rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.mono, .eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+header.top { border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; padding-block: 14px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+.brand span { color: var(--copper); }
+nav { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--mono); font-size: .82rem; }
+nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+nav a:hover { border-color: var(--copper); }
+
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; padding-block: 56px 40px; align-items: end; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; margin: 10px 0 18px; }
+.hero h1 em { font-style: normal; color: var(--copper); }
+.titleblock { border: 1.5px solid var(--ink); font-family: var(--mono); font-size: .8rem; display: grid; grid-template-columns: auto 1fr; background: var(--surface); }
+.titleblock div { padding: 7px 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+.titleblock div:nth-child(odd) { color: var(--muted); border-right: 1px solid var(--line); text-transform: uppercase; letter-spacing: .06em; }
+.titleblock div:nth-last-child(-n+2) { border-bottom: 0; }
+
+section { padding-block: 40px; border-top: 1px solid var(--line); }
+.sec-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 26px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 6px; }
+.legend i.p { border-color: var(--pwr); } .legend i.s { border-color: var(--sig); }
+.legend b { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-right: 6px; }
+
+.sheet { display: flex; flex-direction: column; gap: 18px; margin-top: 44px; }
+.sheet:first-of-type { margin-top: 0; }
+figure { margin: 0; border: 1.5px solid var(--ink); background: var(--surface); }
+.draw { overflow-x: auto; padding: 10px; background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 20px 20px; }
+figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: space-between; border-top: 1.5px solid var(--ink); padding: 8px 12px; font-family: var(--mono); font-size: .78rem; }
+figcaption span:first-child { font-weight: 500; }
+figcaption span:last-child { color: var(--muted); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 36px; }
+.notes > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.notes li::marker { color: var(--copper); }
+.k { font-family: var(--mono); font-size: .9em; }
+
+svg.sch { display: block; width: 100%; height: auto; color: var(--ink); }
+.sch .w { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sch .w.pw { stroke: var(--pwr); } .sch .w.sg { stroke: var(--sig); }
+.sch .w.thick { stroke-width: 3.2; } .sch .w.dash { stroke-dasharray: 5 4; stroke: var(--copper); }
+.sch .dot { fill: currentColor; } .sch .dot.pw { fill: var(--pwr); } .sch .dot.sg { fill: var(--sig); }
+.sch .body { fill: var(--surface); stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.sch .chip { fill: var(--chip); stroke: currentColor; stroke-width: 1.7; }
+.sch .pkg { fill: none; stroke: var(--copper); stroke-width: 1.3; stroke-dasharray: 6 4; }
+.sch .head { fill: currentColor; }
+.sch polygon.head:not(:first-child) { fill: currentColor; }
+.sch text { font: 500 12px var(--mono); fill: currentColor; }
+.sch text.val { font-weight: 400; fill: var(--muted); }
+.sch text.pin { font-size: 11.5px; }
+
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td.k, td:first-child { font-family: var(--mono); font-size: .85rem; white-space: nowrap; }
+
+.calcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.calc { border: 1px solid var(--line); background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.calc label { display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: center; font-size: .92rem; }
+.calc input { font: 500 .95rem var(--mono); padding: 6px 8px; width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 2px; font-variant-numeric: tabular-nums; }
+.calc output { font: 500 1.5rem var(--mono); color: var(--copper); font-variant-numeric: tabular-nums; }
+.calc small { color: var(--muted); font-size: .85rem; }
+
+pre { margin: 0; overflow-x: auto; padding: 18px; background: var(--surface); border: 1px solid var(--line); font: .85rem/1.55 var(--mono); tab-size: 2; }
+ol.bring { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+ol.bring li::marker { font-family: var(--mono); color: var(--copper); }
+footer .wrap { padding-block: 28px 40px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 36px 28px; } h2 { font-size: 1.6rem; } }
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="brand">Ascoding <span>Engineering Solutions</span> · Workbench</div>
+  <nav aria-label="Sections">
+    <a href="#circuits">Circuits</a><a href="#calculators">Calculators</a><a href="#firmware">Firmware</a><a href="#parts">Parts</a><a href="#bring-up">Bring-up</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Applied robotics · reference build</div>
+    <h1>From battery to behaviour, <em>wired properly.</em></h1>
+    <p>Six circuits that cover a small two-wheel rover end to end: power, switching, motor drive and three kinds of sensing. Each sheet shows the wiring, says why every part is there, and gives the numbers to check on the bench.</p>
+  </div>
+  <div class="titleblock" aria-label="Drawing title block">
+    <div>Project</div><div>Differential-drive rover</div>
+    <div>Supply</div><div>2S LiPo, 7.4 V nominal</div>
+    <div>Logic</div><div>5 V (Uno) · 3.3 V (ESP32)</div>
+    <div>Sheets</div><div>01 to 06</div>
+    <div>Rev</div><div>A · 2026-11</div>
+  </div>
+</div></div>
+
+<section id="circuits"><div class="wrap">
+  <div class="sec-head">
+    <h2>Circuit sheets</h2>
+    <p>Actuator sheets are drawn for a 5 V Arduino Uno. Sensor sheets are drawn for a 3.3 V ESP32, because that is where voltage levels need care.</p>
+    <div class="legend" aria-label="How to read the drawings">
+      <span><i class="p"></i>supply</span><span><i class="s"></i>signal</span><span><i></i>ground and return</span><span><b></b>wires joined (a crossing with no dot is not a connection)</span>
+    </div>
+  </div>
+
+  <article class="sheet" id="sheet-01">
+    <h3>Power tree</h3>
+    <figure><div class="draw"><svg class="sch" viewBox="0 0 960 330" role="img" aria-label="Battery feeds a fuse and switch, then splits into a 7.4 volt motor rail and a 5 volt logic rail through a buck converter, all sharing one ground." style="min-width:691px"><polyline class="w pw" points="60,100 60,165.0"/><polyline class="w " points="60,195.0 60,260"/><polyline class="w " points="47,165.0 73,165.0"/><polyline class="w thick" points="53,175.0 67,175.0"/><polyline class="w " points="47,185.0 73,185.0"/><polyline class="w thick" points="53,195.0 67,195.0"/><text class="val" x="40" y="168.0" text-anchor="middle">+</text><text class="ref" x="84" y="176" text-anchor="start">BT1</text><text class="val" x="84" y="190" text-anchor="start">2S LiPo</text><text class="val" x="84" y="204" text-anchor="start">7.4 V</text><polyline class="w pw" points="60,100 110,100"/><polyline class="w pw" points="110,100 122.0,100"/><polyline class="w pw" points="158.0,100 170,100"/><rect class="body" x="122.0" y="94" width="36" height="12" rx="6"/><polyline class="w pw" points="122.0,100 158.0,100"/><text class="ref" x="140.0" y="86" text-anchor="middle">F1</text><text class="val" x="140.0" y="124" text-anchor="middle">5 A</text><polyline class="w pw" points="170,100 200,100"/><polyline class="w pw" points="200,100 216,100"/><polyline class="w pw" points="244,100 260,100"/><polyline class="w pw" points="216,100 241,88"/><circle class="body" cx="216" cy="100" r="3"/><circle class="body" cx="244" cy="100" r="3"/><text class="ref" x="230.0" y="80" text-anchor="middle">SW1</text><text class="val" x="230.0" y="124" text-anchor="middle">main</text><polyline class="w pw" points="260,100 560,100"/><polyline class="w " points="330,260 330,188.0"/><polyline class="w pw" points="330,172.0 330,100"/><polygon class="body" points="321,188.0 339,188.0 330,172.0"/><polyline class="w " points="321,172.0 339,172.0"/><text class="ref" x="346" y="176" text-anchor="start">D1</text><text class="val" x="346" y="190" text-anchor="start">1N5822</text><polyline class="w pw" points="420,100 420,176.0"/><polyline class="w " points="420,184.0 420,260"/><polyline class="w " points="409,176.0 431,176.0"/><polyline class="w " points="409,184.0 431,184.0"/><text class="val" x="404" y="172.0" text-anchor="middle">+</text><text class="ref" x="436" y="178.0" text-anchor="start">C1</text><text class="val" x="436" y="192.0" text-anchor="start">470 µF</text><polyline class="w pw" points="490,100 490,78"/><polyline class="w pw" points="480,78 500,78"/><text class="ref" x="490" y="71" text-anchor="middle">V_MOT → sheet 03</text><circle class="dot pw" cx="330" cy="100" r="3.4"/><circle class="dot pw" cx="420" cy="100" r="3.4"/><circle class="dot pw" cx="490" cy="100" r="3.4"/><rect class="chip" x="560" y="70" width="140" height="60" rx="3"/><text class="ref" x="630.0" y="61" text-anchor="middle">U1  5 V / 3 A buck</text><text class="pin" x="568" y="104" text-anchor="start">IN+</text><text class="pin" x="692" y="104" text-anchor="end">OUT+</text><text class="pin" x="630" y="124" text-anchor="middle">GND</text><polyline class="w " points="630,130 630,260"/><polyline class="w pw" points="700,100 900,100"/><polyline class="w pw" points="750,100 750,176.0"/><polyline class="w " points="750,184.0 750,260"/><polyline class="w " points="739,176.0 761,176.0"/><polyline class="w " points="739,184.0 761,184.0"/><text class="val" x="734" y="172.0" text-anchor="middle">+</text><text class="ref" x="766" y="178.0" text-anchor="start">C2</text><text class="val" x="766" y="192.0" text-anchor="start">100 µF</text><polyline class="w pw" points="830,100 830,176.0"/><polyline class="w " points="830,184.0 830,260"/><polyline class="w " points="819,176.0 841,176.0"/><polyline class="w " points="819,184.0 841,184.0"/><text class="ref" x="846" y="178.0" text-anchor="start">C3</text><text class="val" x="846" y="192.0" text-anchor="start">100 nF</text><polyline class="w pw" points="900,100 900,78"/><polyline class="w pw" points="890,78 910,78"/><text class="ref" x="900" y="71" text-anchor="middle">+5 V logic</text><circle class="dot pw" cx="750" cy="100" r="3.4"/><circle class="dot pw" cx="830" cy="100" r="3.4"/><polyline class="w " points="60,260 830,260"/><circle class="dot " cx="330" cy="260" r="3.4"/><circle class="dot " cx="420" cy="260" r="3.4"/><circle class="dot " cx="630" cy="260" r="3.4"/><circle class="dot " cx="750" cy="260" r="3.4"/><circle class="dot " cx="200" cy="260" r="3.4"/><polyline class="w " points="200,260 200,268"/><polyline class="w " points="190,268 210,268"/><polyline class="w " points="194,273 206,273"/><polyline class="w " points="198,278 202,278"/><text class="val" x="222" y="288" text-anchor="start">0 V: one common ground for motors, logic and sensors</text></svg></div>
+      <figcaption><span>SHEET 01 / 06 · POWER TREE</span><span>One battery, two rails, one ground.</span></figcaption></figure>
+    <div class="notes">
+      <div><div class="eyebrow">Why each part is there</div><ul>
+        <li><span class="k">F1</span> limits a short to a blown fuse. A LiPo can deliver tens of amps into a mistake.</li>
+        <li><span class="k">D1</span> sits backwards across the rail. Connect the battery reversed and it conducts, blowing F1 before anything else is hurt. It costs no voltage in normal use.</li>
+        <li><span class="k">C1</span> supplies the current spike when motors start, so the rail doesn't sag.</li>
+        <li><span class="k">U1</span> steps 7.4 V down to 5 V efficiently. A linear regulator would waste a third of the power as heat.</li>
+        <li><span class="k">C2, C3</span> smooth the 5 V rail: the big one for slow dips, the small one for fast noise.</li>
+      </ul></div>
+      <div><div class="eyebrow">Check on the bench</div><ul>
+        <li>Set U1 to 5.00 V with nothing connected to its output, then wire in the logic.</li>
+        <li>Stop driving at 6.6 V (3.3 V per cell). Running a LiPo lower damages it.</li>
+        <li>Servos take a separate tap from +5 V with their own 470 µF capacitor at the connector, not the microcontroller's 5 V pin.</li>
+      </ul></div>
+    </div>
+  </article>
+
+  <article class="sheet" id="sheet-02">
+    <h3>Switching a load with a MOSFET</h3>
+    <figure><div class="draw"><svg class="sch" viewBox="0 0 720 410" role="img" aria-label="A microcontroller pin drives the gate of an N-channel MOSFET through a 220 ohm resistor; the MOSFET switches the ground side of a motor, with a flyback diode across the motor." style="min-width:518px"><rect class="chip" x="40" y="240" width="110" height="150" rx="3"/><text class="ref" x="95.0" y="231" text-anchor="middle">Arduino Uno (5 V)</text><text class="pin" x="142" y="284" text-anchor="end">D9 ~</text><text class="pin" x="142" y="364" text-anchor="end">GND</text><polyline class="w sg" points="150,280 200,280"/><polyline class="w sg" points="200,280 260,280"/><rect class="body" x="212.0" y="273" width="36" height="14"/><text class="ref" x="230.0" y="266" text-anchor="middle">R1</text><text class="val" x="230.0" y="304" text-anchor="middle">220 Ω</text><polyline class="w sg" points="260,280 380,280"/><polyline class="w " points="320,280 320,360"/><rect class="body" x="313" y="302.0" width="14" height="36"/><text class="ref" x="334" y="318.0" text-anchor="start">R2</text><text class="val" x="334" y="332.0" text-anchor="start">10 kΩ</text><circle class="dot sg" cx="320" cy="280" r="3.4"/><circle class="body" cx="412" cy="280" r="25"/><polyline class="w sg" points="380,280 398,280"/><polyline class="w " points="398,267 398,293"/><polyline class="w thick" points="404,263 404,297"/><polyline class="w " points="404,268 420,268 420,240"/><polyline class="w " points="404,292 420,292 420,320"/><polygon class="head" points="405,292 413,288 413,296"/><text class="ref" x="450" y="270" text-anchor="start">Q1</text><text class="val" x="450" y="284" text-anchor="start">IRLZ44N</text><text class="val" x="450" y="298" text-anchor="start">logic-level N-MOSFET</text><polyline class="w " points="150,360 420,360"/><polyline class="w " points="420,320 420,360"/><circle class="dot " cx="320" cy="360" r="3.4"/><circle class="dot " cx="420" cy="360" r="3.4"/><polyline class="w " points="420,360 420,368"/><polyline class="w " points="410,368 430,368"/><polyline class="w " points="414,373 426,373"/><polyline class="w " points="418,378 422,378"/><polyline class="w pw" points="420,70 540,70"/><polyline class="w pw" points="480,70 480,48"/><polyline class="w pw" points="470,48 490,48"/><text class="ref" x="480" y="41" text-anchor="middle">+V_LOAD  5–12 V</text><circle class="dot pw" cx="480" cy="70" r="3.4"/><polyline class="w pw" points="420,70 420,110"/><polyline class="w " points="420,150 420,240"/><circle class="body" cx="420" cy="130" r="20"/><text class="ref" x="420" y="134.5" text-anchor="middle">M</text><text class="ref" x="388" y="126" text-anchor="end">M1</text><text class="val" x="388" y="140" text-anchor="end">load</text><polyline class="w " points="420,200 540,200"/><circle class="dot " cx="420" cy="200" r="3.4"/><polyline class="w " points="540,200 540,143.0"/><polyline class="w pw" points="540,127.0 540,70"/><polygon class="body" points="531,143.0 549,143.0 540,127.0"/><polyline class="w " points="531,127.0 549,127.0"/><text class="ref" x="558" y="126" text-anchor="start">D1</text><text class="val" x="558" y="140" text-anchor="start">1N5819</text><text class="val" x="558" y="154" text-anchor="start">flyback</text></svg></div>
+      <figcaption><span>SHEET 02 / 06 · LOW-SIDE SWITCH</span><span>A 20 mA pin controls amps.</span></figcaption></figure>
+    <div class="notes">
+      <div><div class="eyebrow">Why each part is there</div><ul>
+        <li><span class="k">Q1</span> is the switch. Gate high connects the bottom of the load to ground and current flows. Use it for one-direction loads: pumps, solenoids, fans, LED strips.</li>
+        <li><span class="k">R1</span> limits the inrush as the gate charges: 5 V ÷ 220 Ω = 23 mA, inside the pin's 40 mA limit.</li>
+        <li><span class="k">R2</span> holds the gate at 0 V while the Uno is resetting and its pins float, so the load stays off.</li>
+        <li><span class="k">D1</span> gives the motor's coil current somewhere to go at switch-off. Without it the voltage spike can destroy Q1.</li>
+      </ul></div>
+      <div><div class="eyebrow">Check on the bench</div><ul>
+        <li>IRLZ44N is about 25 mΩ on at a 5 V gate. At 2 A that is 2² × 0.025 = 0.1 W, so no heatsink.</li>
+        <li>On a 3.3 V board pick a MOSFET rated at a 2.5 V gate, such as the AO3400A.</li>
+        <li>D1's stripe (cathode) faces the positive rail. Fit a 1N5822 for loads over 1 A.</li>
+      </ul></div>
+    </div>
+  </article>
+
+  <article class="sheet" id="sheet-03">
+    <h3>Dual motor drive</h3>
+    <figure><div class="draw"><svg class="sch" viewBox="0 0 960 450" role="img" aria-label="An Arduino Uno sends one PWM and two direction signals per motor to a TB6612FNG driver, which powers two DC motors from the motor rail." style="min-width:691px"><rect class="chip" x="40" y="60" width="130" height="360" rx="3"/><text class="ref" x="105.0" y="51" text-anchor="middle">Arduino Uno</text><text class="pin" x="162" y="94" text-anchor="end">5V</text><text class="pin" x="162" y="134" text-anchor="end">D4</text><text class="pin" x="162" y="164" text-anchor="end">D5 ~</text><text class="pin" x="162" y="194" text-anchor="end">D7</text><text class="pin" x="162" y="224" text-anchor="end">D8</text><text class="pin" x="162" y="254" text-anchor="end">D6 ~</text><text class="pin" x="162" y="284" text-anchor="end">D9</text><text class="pin" x="162" y="314" text-anchor="end">D10</text><text class="pin" x="162" y="394" text-anchor="end">GND</text><rect class="chip" x="430" y="60" width="140" height="360" rx="3"/><text class="ref" x="500.0" y="51" text-anchor="middle">U1  TB6612FNG</text><text class="pin" x="438" y="94" text-anchor="start">VCC</text><text class="pin" x="438" y="134" text-anchor="start">STBY</text><text class="pin" x="438" y="164" text-anchor="start">PWMA</text><text class="pin" x="438" y="194" text-anchor="start">AIN1</text><text class="pin" x="438" y="224" text-anchor="start">AIN2</text><text class="pin" x="438" y="254" text-anchor="start">PWMB</text><text class="pin" x="438" y="284" text-anchor="start">BIN1</text><text class="pin" x="438" y="314" text-anchor="start">BIN2</text><text class="pin" x="438" y="394" text-anchor="start">GND</text><text class="pin" x="562" y="94" text-anchor="end">VM</text><text class="pin" x="562" y="164" text-anchor="end">AO1</text><text class="pin" x="562" y="224" text-anchor="end">AO2</text><text class="pin" x="562" y="294" text-anchor="end">BO1</text><text class="pin" x="562" y="354" text-anchor="end">BO2</text><polyline class="w pw" points="170,90 430,90"/><text class="val" x="300" y="84" text-anchor="middle">+5 V logic supply</text><polyline class="w sg" points="170,130 430,130"/><text class="val" x="300" y="124" text-anchor="middle">enable (high = run)</text><polyline class="w sg" points="170,160 430,160"/><text class="val" x="300" y="154" text-anchor="middle">speed A</text><polyline class="w sg" points="170,190 430,190"/><text class="val" x="300" y="184" text-anchor="middle">direction A</text><polyline class="w sg" points="170,220 430,220"/><text class="val" x="300" y="214" text-anchor="middle">direction A</text><polyline class="w sg" points="170,250 430,250"/><text class="val" x="300" y="244" text-anchor="middle">speed B</text><polyline class="w sg" points="170,280 430,280"/><text class="val" x="300" y="274" text-anchor="middle">direction B</text><polyline class="w sg" points="170,310 430,310"/><text class="val" x="300" y="304" text-anchor="middle">direction B</text><polyline class="w " points="170,390 430,390"/><text class="val" x="300" y="384" text-anchor="middle">common ground</text><polyline class="w pw" points="570,90 880,90"/><polyline class="w pw" points="650,90 650,68"/><polyline class="w pw" points="640,68 660,68"/><text class="ref" x="650" y="61" text-anchor="middle">V_MOT 7.4 V</text><circle class="dot pw" cx="650" cy="90" r="3.4"/><polyline class="w pw" points="790,90 790,116.0"/><polyline class="w " points="790,124.0 790,150"/><polyline class="w " points="779,116.0 801,116.0"/><polyline class="w " points="779,124.0 801,124.0"/><text class="val" x="774" y="112.0" text-anchor="middle">+</text><text class="ref" x="806" y="118.0" text-anchor="start">C1</text><text class="val" x="806" y="132.0" text-anchor="start">10 µF</text><polyline class="w " points="790,150 790,158"/><polyline class="w " points="780,158 800,158"/><polyline class="w " points="784,163 796,163"/><polyline class="w " points="788,168 792,168"/><circle class="dot pw" cx="790" cy="90" r="3.4"/><polyline class="w pw" points="880,90 880,116.0"/><polyline class="w " points="880,124.0 880,150"/><polyline class="w " points="869,116.0 891,116.0"/><polyline class="w " points="869,124.0 891,124.0"/><text class="ref" x="896" y="118.0" text-anchor="start">C2</text><text class="val" x="896" y="132.0" text-anchor="start">100 nF</text><polyline class="w " points="880,150 880,158"/><polyline class="w " points="870,158 890,158"/><polyline class="w " points="874,163 886,163"/><polyline class="w " points="878,168 882,168"/><polyline class="w " points="570,160 700,160 700,170.0"/><polyline class="w " points="570,220 700,220 700,210.0"/><circle class="body" cx="700" cy="190.0" r="20"/><text class="ref" x="700" y="194.5" text-anchor="middle">M</text><text class="val" x="670" y="194.0" text-anchor="end">left</text><polyline class="w " points="700,160 760,160"/><polyline class="w " points="700,220 760,220"/><polyline class="w " points="760,160 760,186.0"/><polyline class="w " points="760,194.0 760,220"/><polyline class="w " points="749,186.0 771,186.0"/><polyline class="w " points="749,194.0 771,194.0"/><text class="ref" x="776" y="188.0" text-anchor="start">C3</text><text class="val" x="776" y="202.0" text-anchor="start">100 nF</text><text class="val" x="776" y="216.0" text-anchor="start">across motor tabs</text><circle class="dot " cx="700" cy="160" r="3.4"/><circle class="dot " cx="700" cy="220" r="3.4"/><polyline class="w " points="570,290 700,290 700,300.0"/><polyline class="w " points="570,350 700,350 700,340.0"/><circle class="body" cx="700" cy="320.0" r="20"/><text class="ref" x="700" y="324.5" text-anchor="middle">M</text><text class="val" x="670" y="324.0" text-anchor="end">right</text><polyline class="w " points="700,290 760,290"/><polyline class="w " points="700,350 760,350"/><polyline class="w " points="760,290 760,316.0"/><polyline class="w " points="760,324.0 760,350"/><polyline class="w " points="749,316.0 771,316.0"/><polyline class="w " points="749,324.0 771,324.0"/><text class="ref" x="776" y="318.0" text-anchor="start">C4</text><text class="val" x="776" y="332.0" text-anchor="start">100 nF</text><text class="val" x="776" y="346.0" text-anchor="start">across motor tabs</text><circle class="dot " cx="700" cy="290" r="3.4"/><circle class="dot " cx="700" cy="350" r="3.4"/></svg></div>
+      <figcaption><span>SHEET 03 / 06 · TB6612FNG H-BRIDGE</span><span>Two motors, both directions, variable speed.</span></figcaption></figure>
+    <div class="notes">
+      <div><div class="eyebrow">Why each part is there</div><ul>
+        <li><span class="k">U1</span> holds two H-bridges. Each one can connect its motor either way round, which is what reverses it.</li>
+        <li><span class="k">PWMA / PWMB</span> set speed and must be on PWM pins (marked ~ on the Uno).</li>
+        <li><span class="k">C1, C2</span> sit close to the VM pin to absorb switching spikes.</li>
+        <li><span class="k">C3, C4</span> are soldered across the motor tabs. They quiet brush noise that otherwise upsets sensors and resets the board.</li>
+      </ul></div>
+      <div><div class="eyebrow">Control table</div>
+        <div class="scroll"><table>
+          <tr><th>IN1</th><th>IN2</th><th>PWM</th><th>Motor</th></tr>
+          <tr><td>H</td><td>L</td><td>duty</td><td>Forward at that duty</td></tr>
+          <tr><td>L</td><td>H</td><td>duty</td><td>Reverse at that duty</td></tr>
+          <tr><td>H</td><td>H</td><td>any</td><td>Brake (windings shorted)</td></tr>
+          <tr><td>L</td><td>L</td><td>any</td><td>Coast</td></tr>
+        </table></div>
+        <p>Limits: 1.2 A continuous and 3.2 A peak per channel, VM up to 13.5 V. Pick motors whose stall current stays under the peak.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="sheet" id="sheet-04">
+    <h3>Ultrasonic range sensor on a 3.3 V board</h3>
+    <figure><div class="draw"><svg class="sch" viewBox="0 0 820 330" role="img" aria-label="An HC-SR04 ultrasonic sensor on 5 volts connects to a 3.3 volt ESP32; the echo line passes through a 1k over 2k divider to drop it to 3.3 volts." style="min-width:590px"><rect class="chip" x="40" y="60" width="140" height="240" rx="3"/><text class="ref" x="110.0" y="51" text-anchor="middle">ESP32 dev board (3.3 V logic)</text><text class="pin" x="172" y="94" text-anchor="end">VIN 5V</text><text class="pin" x="172" y="154" text-anchor="end">GPIO5</text><text class="pin" x="172" y="214" text-anchor="end">GPIO18</text><text class="pin" x="172" y="274" text-anchor="end">GND</text><rect class="chip" x="640" y="60" width="140" height="240" rx="3"/><text class="ref" x="710.0" y="51" text-anchor="middle">HC-SR04 ultrasonic</text><text class="pin" x="648" y="94" text-anchor="start">VCC</text><text class="pin" x="648" y="154" text-anchor="start">TRIG</text><text class="pin" x="648" y="214" text-anchor="start">ECHO</text><text class="pin" x="648" y="274" text-anchor="start">GND</text><polyline class="w pw" points="180,90 640,90"/><text class="val" x="410" y="84" text-anchor="middle">+5 V</text><polyline class="w sg" points="180,150 640,150"/><text class="val" x="410" y="144" text-anchor="middle">10 µs trigger pulse (3.3 V is enough)</text><polyline class="w sg" points="640,210 540,210"/><polyline class="w sg" points="480,210 540,210"/><rect class="body" x="492.0" y="203" width="36" height="14"/><text class="ref" x="510.0" y="196" text-anchor="middle">R1</text><text class="val" x="510.0" y="234" text-anchor="middle">1 kΩ</text><polyline class="w sg" points="480,210 180,210"/><polyline class="w " points="400,210 400,270"/><rect class="body" x="393" y="222.0" width="14" height="36"/><text class="ref" x="414" y="238.0" text-anchor="start">R2</text><text class="val" x="414" y="252.0" text-anchor="start">2 kΩ</text><circle class="dot sg" cx="400" cy="210" r="3.4"/><circle class="dot " cx="400" cy="270" r="3.4"/><polyline class="w " points="180,270 640,270"/><circle class="dot " cx="560" cy="270" r="3.4"/><polyline class="w " points="560,270 560,278"/><polyline class="w " points="550,278 570,278"/><polyline class="w " points="554,283 566,283"/><polyline class="w " points="558,288 562,288"/><text class="val" x="592" y="202" text-anchor="middle">5 V echo</text><text class="val" x="290" y="202" text-anchor="middle">3.33 V at the pin</text></svg></div>
+      <figcaption><span>SHEET 04 / 06 · HC-SR04 LEVEL SHIFT</span><span>Two resistors protect the input pin.</span></figcaption></figure>
+    <div class="notes">
+      <div><div class="eyebrow">Why each part is there</div><ul>
+        <li>The HC-SR04 runs on 5 V and answers with a 5 V pulse. ESP32 pins are only rated for 3.3 V.</li>
+        <li><span class="k">R1, R2</span> divide the echo: 5 V × 2 k ÷ (1 k + 2 k) = 3.33 V.</li>
+        <li>TRIG needs no shifting. The sensor reads anything above about 2 V as high.</li>
+      </ul></div>
+      <div><div class="eyebrow">Check on the bench</div><ul>
+        <li>Distance in cm = echo time in µs ÷ 58 (sound covers 0.0343 cm per µs, there and back).</li>
+        <li>Useful range is about 2 cm to 4 m. Wait 60 ms between pings so old echoes die away.</li>
+        <li>Soft or angled surfaces return weak echoes. Treat a timeout as "nothing seen", not zero.</li>
+      </ul></div>
+    </div>
+  </article>
+
+  <article class="sheet" id="sheet-05">
+    <h3>Line sensor</h3>
+    <figure><div class="draw"><svg class="sch" viewBox="0 0 820 370" role="img" aria-label="An infrared LED with a 100 ohm resistor lights the floor; a phototransistor with a 10k pull-up turns the reflection into a voltage read by an ESP32 analog pin." style="min-width:590px"><rect class="chip" x="680" y="40" width="120" height="300" rx="3"/><text class="ref" x="740.0" y="31" text-anchor="middle">ESP32 (ADC1)</text><text class="pin" x="688" y="74" text-anchor="start">3V3</text><text class="pin" x="688" y="174" text-anchor="start">GPIO34</text><text class="pin" x="688" y="324" text-anchor="start">GND</text><rect class="pkg" x="262" y="182" width="372" height="82" rx="4"/><text class="val" x="352" y="282" text-anchor="start">TCRT5000 package</text><polyline class="w pw" points="340,70 680,70"/><circle class="dot pw" cx="520" cy="70" r="3.4"/><polyline class="w pw" points="340,70 340,150"/><rect class="body" x="333" y="92.0" width="14" height="36"/><text class="ref" x="326" y="108.0" text-anchor="end">R1</text><text class="val" x="326" y="122.0" text-anchor="end">100 Ω</text><polyline class="w " points="340,150 340,192.0"/><polyline class="w " points="340,208.0 340,250"/><polygon class="body" points="331,192.0 349,192.0 340,208.0"/><polyline class="w " points="331,208.0 349,208.0"/><polyline class="w " points="353,195.0 363,200.0"/><polygon class="head" points="366,201.5 360,201.6 363.6,196.4"/><polyline class="w " points="353,203.0 363,208.0"/><polygon class="head" points="366,209.5 360,209.6 363.6,204.4"/><polyline class="w " points="340,250 340,320"/><text class="val" x="322" y="226" text-anchor="end">IR LED</text><polyline class="w pw" points="520,70 520,150"/><rect class="body" x="513" y="92.0" width="14" height="36"/><text class="ref" x="506" y="108.0" text-anchor="end">R2</text><text class="val" x="506" y="122.0" text-anchor="end">10 kΩ</text><polyline class="w " points="520,150 520,190"/><circle class="body" cx="515" cy="220" r="23"/><polyline class="w thick" points="506,207 506,233"/><polyline class="w " points="506,214 520,202 520,190"/><polyline class="w " points="506,226 520,238 520,250"/><polygon class="head" points="520,238 511.5,235.5 515.5,229.5"/><polyline class="w " points="520,250 520,320"/><circle class="dot sg" cx="520" cy="170" r="3.4"/><polyline class="w sg" points="520,170 680,170"/><text class="ref" x="600" y="162" text-anchor="middle">OUT</text><text class="ref" x="550" y="216" text-anchor="start">photo-</text><text class="val" x="550" y="230" text-anchor="start">transistor</text><line class="w dash" x1="372" y1="212" x2="478" y2="212"/><polygon class="head" points="488,212 478,207.5 478,216.5"/><text class="val" x="428" y="204" text-anchor="middle">IR via floor</text><polyline class="w " points="340,320 680,320"/><circle class="dot " cx="520" cy="320" r="3.4"/><circle class="dot " cx="430" cy="320" r="3.4"/><polyline class="w " points="430,320 430,328"/><polyline class="w " points="420,328 440,328"/><polyline class="w " points="424,333 436,333"/><polyline class="w " points="428,338 432,338"/></svg></div>
+      <figcaption><span>SHEET 05 / 06 · TCRT5000 REFLECTANCE</span><span>Light out, voltage back.</span></figcaption></figure>
+    <div class="notes">
+      <div><div class="eyebrow">Why each part is there</div><ul>
+        <li><span class="k">R1</span> sets the LED current: (3.3 V − 1.25 V) ÷ 100 Ω = 20 mA.</li>
+        <li>The phototransistor conducts more the more infrared it receives. With <span class="k">R2</span> above it, that becomes a voltage at OUT.</li>
+        <li>A white floor reflects strongly, so OUT is pulled low. A black line absorbs the light and OUT rises towards 3.3 V.</li>
+      </ul></div>
+      <div><div class="eyebrow">Check on the bench</div><ul>
+        <li>Mount the sensor 2 to 5 mm above the floor. Higher than 10 mm and the contrast collapses.</li>
+        <li>Record the reading on white and on black, then set the threshold halfway between.</li>
+        <li>GPIO34 is input-only and on ADC1, which keeps working when Wi-Fi is on.</li>
+      </ul></div>
+    </div>
+  </article>
+
+  <article class="sheet" id="sheet-06">
+    <h3>Sharing one I²C bus</h3>
+    <figure><div class="draw"><svg class="sch" viewBox="0 0 880 390" role="img" aria-label="Two I2C devices share the SDA and SCL lines of an ESP32; each line has one 4.7k pull-up resistor to 3.3 volts." style="min-width:633px"><rect class="chip" x="40" y="60" width="140" height="240" rx="3"/><text class="ref" x="110.0" y="51" text-anchor="middle">ESP32</text><text class="pin" x="172" y="94" text-anchor="end">3V3</text><text class="pin" x="172" y="154" text-anchor="end">GPIO21</text><text class="pin" x="172" y="204" text-anchor="end">GPIO22</text><text class="pin" x="172" y="274" text-anchor="end">GND</text><polyline class="w pw" points="180,90 340,90"/><circle class="dot pw" cx="260" cy="90" r="3.4"/><polyline class="w pw" points="260,90 260,150"/><rect class="body" x="253" y="102.0" width="14" height="36"/><text class="ref" x="274" y="118.0" text-anchor="start">R1</text><text class="val" x="274" y="132.0" text-anchor="start">4.7 kΩ</text><polyline class="w pw" points="340,90 340,200"/><rect class="body" x="333" y="102" width="14" height="36"/><text class="ref" x="354" y="118" text-anchor="start">R2</text><text class="val" x="354" y="132" text-anchor="start">4.7 kΩ</text><polyline class="w sg" points="180,150 700,150 700,270"/><polyline class="w sg" points="180,200 760,200 760,270"/><circle class="dot sg" cx="260" cy="150" r="3.4"/><circle class="dot sg" cx="340" cy="200" r="3.4"/><text class="ref" x="410" y="142" text-anchor="middle">SDA (data)</text><text class="ref" x="410" y="192" text-anchor="middle">SCL (clock)</text><polyline class="w " points="180,270 220,270"/><polyline class="w " points="220,270 220,278"/><polyline class="w " points="210,278 230,278"/><polyline class="w " points="214,283 226,283"/><polyline class="w " points="218,288 222,288"/><rect class="chip" x="440" y="270" width="140" height="80" rx="3"/><text class="pin" x="480" y="287" text-anchor="middle">SDA</text><text class="pin" x="540" y="287" text-anchor="middle">SCL</text><text class="ref" x="510" y="316" text-anchor="middle">MPU-6050</text><text class="val" x="510" y="332" text-anchor="middle">IMU · 0x68</text><polyline class="w pw" points="440,320 416,320"/><polyline class="w pw" points="416,320 416,294"/><polyline class="w pw" points="406,294 426,294"/><text class="ref" x="416" y="287" text-anchor="middle">+3V3</text><polyline class="w " points="580,330 600,330"/><polyline class="w " points="600,330 600,338"/><polyline class="w " points="590,338 610,338"/><polyline class="w " points="594,343 606,343"/><polyline class="w " points="598,348 602,348"/><rect class="chip" x="660" y="270" width="140" height="80" rx="3"/><text class="pin" x="700" y="287" text-anchor="middle">SDA</text><text class="pin" x="760" y="287" text-anchor="middle">SCL</text><text class="ref" x="730" y="316" text-anchor="middle">VL53L0X</text><text class="val" x="730" y="332" text-anchor="middle">ToF · 0x29</text><polyline class="w pw" points="660,320 636,320"/><polyline class="w pw" points="636,320 636,294"/><polyline class="w pw" points="626,294 646,294"/><text class="ref" x="636" y="287" text-anchor="middle">+3V3</text><polyline class="w " points="800,330 820,330"/><polyline class="w " points="820,330 820,338"/><polyline class="w " points="810,338 830,338"/><polyline class="w " points="814,343 826,343"/><polyline class="w " points="818,348 822,348"/><polyline class="w sg" points="480,150 480,270"/><polyline class="w sg" points="540,200 540,270"/><circle class="dot sg" cx="480" cy="150" r="3.4"/><circle class="dot sg" cx="540" cy="200" r="3.4"/></svg></div>
+      <figcaption><span>SHEET 06 / 06 · I²C SENSOR BUS</span><span>Two wires, many devices.</span></figcaption></figure>
+    <div class="notes">
+      <div><div class="eyebrow">Why each part is there</div><ul>
+        <li>I²C devices only ever pull a line low. <span class="k">R1, R2</span> pull it back high, so the bus needs exactly one pair.</li>
+        <li>Each device answers to its own address, so the IMU (0x68) and the distance sensor (0x29) share the same two wires.</li>
+        <li>On the MPU-6050, tie AD0 to ground for 0x68 or to 3.3 V for 0x69.</li>
+      </ul></div>
+      <div><div class="eyebrow">Check on the bench</div><ul>
+        <li>Many breakout boards already carry pull-ups. If yours do, leave R1 and R2 out.</li>
+        <li>Run an I²C scanner sketch first. Both addresses should appear before you write any driver code.</li>
+        <li>Keep the bus under about 30 cm and away from motor wires.</li>
+      </ul></div>
+    </div>
+  </article>
+</div></section>
+
+<section id="calculators"><div class="wrap">
+  <div class="sec-head"><h2>Bench calculators</h2><p>The three sums behind the sheets above. Change any value.</p></div>
+  <div class="calcs">
+    <form class="calc" id="f-div"><h3>Voltage divider</h3>
+      <label>Input voltage (V)<input id="div-vin" type="number" step="0.1" value="5"></label>
+      <label>Top resistor R1 (Ω)<input id="div-r1" type="number" step="100" value="1000"></label>
+      <label>Bottom resistor R2 (Ω)<input id="div-r2" type="number" step="100" value="2000"></label>
+      <output id="div-out"></output><small id="div-note"></small></form>
+    <form class="calc" id="f-led"><h3>LED resistor</h3>
+      <label>Supply (V)<input id="led-vs" type="number" step="0.1" value="3.3"></label>
+      <label>LED forward voltage (V)<input id="led-vf" type="number" step="0.05" value="1.25"></label>
+      <label>Current (mA)<input id="led-i" type="number" step="1" value="20"></label>
+      <output id="led-out"></output><small id="led-note"></small></form>
+    <form class="calc" id="f-run"><h3>Battery runtime</h3>
+      <label>Capacity (mAh)<input id="run-cap" type="number" step="100" value="2200"></label>
+      <label>Average draw (mA)<input id="run-i" type="number" step="50" value="900"></label>
+      <output id="run-out"></output><small>Uses 80% of rated capacity, which keeps a LiPo above its safe cutoff.</small></form>
+  </div>
+</div></section>
+
+<section id="firmware"><div class="wrap">
+  <div class="sec-head"><h2>Firmware for sheet 03</h2><p>An Arduino sketch that drives both motors with the pins exactly as drawn. Put the wheels off the ground for the first run.</p></div>
+  <pre><code>// TB6612FNG dual motor drive, pins as drawn on sheet 03
+const uint8_t STBY = 4;
+const uint8_t PWMA = 5, AIN1 = 7, AIN2 = 8;    // left motor
+const uint8_t PWMB = 6, BIN1 = 9, BIN2 = 10;   // right motor
+const uint8_t PINS[] = {STBY, PWMA, AIN1, AIN2, PWMB, BIN1, BIN2};
+
+// speed: -255 (full reverse) to 255 (full forward), 0 = coast
+void drive(uint8_t in1, uint8_t in2, uint8_t pwm, int speed) {
+  digitalWrite(in1, speed &gt; 0);
+  digitalWrite(in2, speed &lt; 0);
+  analogWrite(pwm, constrain(abs(speed), 0, 255));
+}
+
+void rover(int left, int right) {
+  drive(AIN1, AIN2, PWMA, left);
+  drive(BIN1, BIN2, PWMB, right);
+}
+
+void setup() {
+  for (uint8_t p : PINS) pinMode(p, OUTPUT);
+  digitalWrite(STBY, HIGH);        // leave standby
+}
+
+void loop() {
+  rover( 180,  180);  delay(1500); // forward
+  rover(   0,    0);  delay(400);  // coast before reversing: kinder to the gears
+  rover(-150,  150);  delay(600);  // spin left on the spot
+  rover(   0,    0);  delay(400);
+}</code></pre>
+</div></section>
+
+<section id="parts"><div class="wrap">
+  <div class="sec-head"><h2>Parts list</h2></div>
+  <div class="scroll"><table>
+    <tr><th>Sheet</th><th>Ref</th><th>Part</th><th>Notes</th></tr>
+    <tr><td>01</td><td>BT1</td><td>2S LiPo, 7.4 V, 2200 mAh</td><td>Keyed XT30 connector; charge only with a balance charger</td></tr>
+    <tr><td>01</td><td>F1, SW1</td><td>5 A blade fuse, 5 A toggle switch</td><td>Fuse goes closest to the battery</td></tr>
+    <tr><td>01, 02</td><td>D1</td><td>1N5822 / 1N5819 Schottky</td><td>3 A / 1 A, 40 V</td></tr>
+    <tr><td>01</td><td>U1</td><td>5 V 3 A buck module (LM2596 or MP1584)</td><td>Adjust before connecting logic</td></tr>
+    <tr><td>01, 03</td><td>C1, C2</td><td>470 µF, 100 µF, 10 µF electrolytic, 16 V or more</td><td>Stripe marks the negative lead</td></tr>
+    <tr><td>all</td><td>C3, C4</td><td>100 nF ceramic</td><td>Buy a strip; they go everywhere</td></tr>
+    <tr><td>02</td><td>Q1</td><td>IRLZ44N N-MOSFET</td><td>The L matters: plain IRFZ44N needs a 10 V gate</td></tr>
+    <tr><td>03</td><td>U1</td><td>TB6612FNG breakout</td><td>Plus two 6 V geared DC motors</td></tr>
+    <tr><td>04</td><td>—</td><td>HC-SR04</td><td>1 kΩ and 2 kΩ resistors</td></tr>
+    <tr><td>05</td><td>—</td><td>TCRT5000</td><td>100 Ω and 10 kΩ; one sensor per line edge</td></tr>
+    <tr><td>06</td><td>—</td><td>MPU-6050 and VL53L0X breakouts</td><td>Two 4.7 kΩ if the boards have no pull-ups</td></tr>
+  </table></div>
+</div></section>
+
+<section id="bring-up"><div class="wrap">
+  <div class="sec-head"><h2>Bring-up order</h2><p>Power things up in this order and a fault shows itself while it is still cheap.</p></div>
+  <ol class="bring">
+    <li>With the battery unplugged, measure resistance from each rail to ground. A reading near 0 Ω is a short; find it now.</li>
+    <li>Connect the battery with only sheet 01 built. Confirm V_MOT, then set the buck to 5.00 V.</li>
+    <li>Add the microcontroller alone. Check 5 V is still 5 V and upload a blink sketch.</li>
+    <li>Add sensors one at a time and print raw readings before using them for anything.</li>
+    <li>Add the motor driver with the wheels off the ground. Start at a low duty such as 80 of 255.</li>
+    <li>Hold a wheel still for a second while watching the 5 V rail. If it dips below 4.5 V the board will reset on the floor; add capacitance or separate the supplies.</li>
+    <li>Put it on the floor.</li>
+  </ol>
+</div></section>
+
+<footer><div class="wrap">Ascoding Engineering Solutions · Workbench. Reference designs for learning; check every part's datasheet against your own supply and load before building.</div></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var num = function (id) { return parseFloat($(id).value); };
+  var E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+  function nextE12(r) {
+    for (var d = 1; d <= 1e6; d *= 10) for (var i = 0; i < E12.length; i++) if (E12[i] * d / 10 >= r) return E12[i] * d / 10;
+    return r;
+  }
+  function fmtR(r) { return r >= 1000 ? (r / 1000).toFixed(r % 1000 ? 1 : 0) + ' kΩ' : Math.round(r * 10) / 10 + ' Ω'; }
+  function calc() {
+    var vin = num('div-vin'), r1 = num('div-r1'), r2 = num('div-r2');
+    if (r1 + r2 > 0 && isFinite(vin)) {
+      $('div-out').textContent = (vin * r2 / (r1 + r2)).toFixed(2) + ' V';
+      $('div-note').textContent = 'Draws ' + (vin / (r1 + r2) * 1000).toFixed(2) + ' mA through the divider.';
+    } else { $('div-out').textContent = '—'; $('div-note').textContent = 'Enter resistor values above zero.'; }
+    var vs = num('led-vs'), vf = num('led-vf'), i = num('led-i') / 1000;
+    if (i > 0 && vs > vf) {
+      var r = (vs - vf) / i, std = nextE12(r);
+      $('led-out').textContent = fmtR(std);
+      $('led-note').textContent = 'Exact value ' + r.toFixed(1) + ' Ω; next standard size up is ' + fmtR(std) + ', giving ' + ((vs - vf) / std * 1000).toFixed(1) + ' mA.';
+    } else { $('led-out').textContent = '—'; $('led-note').textContent = 'Supply must be higher than the LED voltage.'; }
+    var cap = num('run-cap'), draw = num('run-i');
+    if (cap > 0 && draw > 0) {
+      var h = cap * 0.8 / draw;
+      $('run-out').textContent = h >= 1 ? h.toFixed(1) + ' h' : Math.round(h * 60) + ' min';
+    } else { $('run-out').textContent = '—'; }
+  }
+  document.querySelectorAll('.calc').forEach(function (f) {
+    f.addEventListener('input', calc);
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+  });
+  calc();
+})();
+</script>
+
+</body>
+</html>
